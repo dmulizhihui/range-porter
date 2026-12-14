@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Range Porter · Solana LP replay</title>
+<link rel="icon" href="./porter.svg"><link rel="stylesheet" href="./panel.css">
+<meta name="description" content="Replay concentrated liquidity against holding the same assets. Measure the fees needed to cover divergence, execution costs and the difference between pool and market prices.">
+</head>
+<body>
+<header><nav class="wrap">
+ <a href="./" class="logo"><img src="porter.svg" width="34" height="34" alt=""> Range Porter</a>
+ <span class="context">Solana liquidity lab</span>
+ <div class="right navops"><button id="how"><i data-ico="book"></i>Method</button>
+ <a class="iconlink" href="https://github.com/dmulizhihui/range-porter" rel="noopener noreferrer" target="_blank"><i data-ico="code"></i>Source</a>
+ <button id="export" class="outline" disabled><i data-ico="save"></i><span>Export </span>CSV</button></div>
+</nav></header>
+<main class="wrap">
+ <section class="controls">
+  <div class="cluster market">
+   <div id="pair" class="pair"><span class="coin">S</span><span>Pool</span></div>
+   <div class="switch" aria-label="Choose the base token" role="group"><button data-sym="SOL" aria-pressed="true">SOL</button><button data-sym="JUP" aria-pressed="false">JUP</button></div>
+  </div>
+  <div class="cluster period">
+   <div class="switch" aria-label="Replay duration" role="group"><button data-h="24">1D</button><button data-h="72">3D</button><button data-h="168" aria-pressed="true">7D</button></div>
+   <button id="back" class="arr" aria-label="Move replay one day earlier" disabled><i data-ico="left"></i></button>
+   <span id="periodText" class="mono">Reading case…</span>
+   <button id="next" class="arr" aria-label="Move replay one day later" disabled><i data-ico="right"></i></button>
+   <button id="sync" title="Refresh this asset from public sources"><i data-ico="refresh"></i>Refresh</button>
+  </div>
+ </section>
+ <div id="notice" role="status" hidden></div>
+ <div id="desk" hidden>
+ <div class="hero">
+  <section class="plot panel">
+   <div class="row chartop"><div><div class="label" id="chartKey">Orca pool price</div><div class="price"><b id="last"></b><span id="delta"></span></div></div>
+    <div class="row legend"><span><i class="mark"></i>Pool</span><span><i class="bench"></i>CoinGecko</span><span><i class="band"></i>LP range</span></div></div>
+   <div id="chart" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="168" aria-label="Replay chart. Left and right arrows inspect individual closes. Home or End jumps."></div>
+   <div class="row line-read"><div id="hover" class="mono"></div><button id="follow">Latest</button></div>
+   <div class="timeBand">
+    <div class="row"><strong>Hours in range <span id="active"></span></strong><button id="touch">Inspect first touch <i data-ico="arrow"></i></button></div>
+    <div class="timeline" id="timeline" aria-hidden="true"></div>
+    <div class="row metrics" id="presence"></div>
+   </div>
+  </section>
+  <section class="hurdle panel">
+   <div class="row"><h1>Fees to break even</h1><button class="inlineIcon" aria-label="How is the break-even fee calculated?" id="details"><i data-ico="info"></i></button></div>
+   <div class="figure"><b id="feeTarget"></b> <small>USDC</small></div>
+   <div id="ratio"></div>
+   <dl id="decomp"></dl>
+   <div class="verdict"><div class="row"><span>LP vs holding</span><b id="net"></b></div>
+    <div class="row sub"><span id="lp"></span><span id="hold"></span></div>
+    <div class="bar"><span id="meter"></span></div>
+    <span id="caseNote"></span>
+   </div>
+   <button id="inspect" class="lined">See inventory changes<i data-ico="arrow"></i></button>
+  </section>
+ </div>
+ <section class="configuration panel"><div class="row"><h2>Position inputs</h2><button id="reset"><i data-ico="reset"></i>Reset</button></div>
+  <div class="config">
+   <label class="num">Starting value<span><input id="capital" type="number" min="10" max="10000000" inputmode="decimal" step="any" value="1000"><small>USDC</small></span></label>
+   <div class="width"><div class="row"><label for="width">Price range</label><output id="rangeTxt" for="width"></output></div><input id="width" type="range" min=".1" max="40" step=".1" value="5"><div class="row" id="bounds"></div></div>
+   <label class="num">Round-trip cost<span><input id="flat" type="number" min="0" max="10000000" inputmode="decimal" step="any" value="1"><small>USDC</small></span></label>
+   <label class="num">Total slippage<span><input id="slippage" type="number" min="0" max="1000" inputmode="decimal" step="any" value="5"><small>bps</small></span></label>
+   <label class="num">Fees you assume<span><input id="fees" type="number" min="0" max="10000000" inputmode="decimal" step="any" value="0"><small>USDC</small></span></label>
+  </div>
+  <div id="invalid" role="alert" hidden></div>
+ </section>
+ <section class="comparison panel">
+   <div class="row"><div><h2>Try a different width</h2><p id="compareText"></p></div>
+   <button class="outline" id="calibrate">Use prior 21 days <i data-ico="arrow"></i></button></div>
+   <div class="tableWrap"><table><thead><tr><th>Half-width</th><th>Hours in range</th><th>End mix by value</th><th>Fees needed</th><th>LP vs hold</th><th></th></tr></thead><tbody id="scenarios"></tbody></table></div>
+   <div id="smallSample"></div>
+ </section>
+ <section class="notes">
+  <div><b>What the chart can tell you</b><p>An hourly candle can cross a boundary and close inside it. Mixed hours count only toward the upper time bound. A fully inside candle is our lower estimate under the observed-price model.</p></div>
+  <div><b>What it cannot tell you</b><p>A wider band changes your share of liquidity. Realized fee income needs tick-level liquidity and swap history. The fee input is hypothetical. This tool never reads a wallet or sends a transaction.</p></div>
+ </section>
+ </div>
+ <noscript>JavaScript is needed to calculate the range replay. The README documents the calculation.</noscript>
+ <section class="sources"><div id="sourceTime" class="mono"></div>
+ <div><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by Coingecko API ↗</a><a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">On-chain data provided by GeckoTerminal ↗</a><button id="evidence">Sources & assumptions</button></div></section>
+</main>
+<dialog id="explain"><div class="modal-head"><div class="label">Range Porter &nbsp; / &nbsp; Research notes</div><button id="shut" aria-label="Close"><i data-ico="close"></i></button></div><article id="page"></article></dialog>
+<script type="module" src="./app.mjs"></script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "range-porter",
+  "version": "1.0.0",
+  "description": "Replay passive Solana LP ranges with independent pool and market marks.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/math.test.mjs",
+    "start": "node preview.mjs",
+    "replay": "node scenario.mjs"
+  }
+}
